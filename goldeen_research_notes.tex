@@ -1,0 +1,288 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{observation}{Observation}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Goldeen Research Notes}\\[6pt]
+\large Computational Explorations in Additive and Multiplicative Number Theory}
+\author{Keel Tremor\\
+\small \texttt{keeltremor@gmail.com}}
+\date{April 2026\\[4pt]
+\small DOI: \href{https://doi.org/10.5281/zenodo.19542143}{10.5281/zenodo.19542143}\\
+\small Code: \href{https://github.com/keeltremor/goldeen}{github.com/keeltremor/goldeen}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Three threads of computational exploration in number theory. (1)~We define $m_d^{<}(p)$, the minimum number of pairwise distinct primes each strictly less than $p$ whose sum equals $p$, and verify computationally that $m_d^{<}(p) \in \{2,3\}$ for every prime $p \in [19, 10^8]$, with $m_d^{<}(11) = \infty$ and $m_d^{<}(17) = 4$ as the unique exceptions. We state this as a coverage conjecture, a constrained Goldbach-type statement that is not proved by the computation. (2)~We observe that the ordered factorisation count $F(n)$ depends only on the exponent signature of $n$, and identify polynomial families $P_j$, $Q_m$ with generalised pentagonal sub-leading coefficients. (3)~We run a GUE-style spacing test on Goldbach residuals and resolve it as a negative result: Hardy--Littlewood plus primorial comb is a complete decomposition at $N = 10^7$. This is a computational note by an independent researcher without formal training in number theory. It is not a proof, and no claims of novelty are intended. The author does not know whether these observations are well-known, trivially reducible to existing results, or genuinely new; the note is offered in the hope that someone who does know will say so.
+\end{abstract}
+
+\tableofcontents
+
+\section{Thread 1: A minimum-arity distinct-prime partition function}
+
+\subsection{Definition}
+
+\begin{definition}
+For a prime $p$, define
+\[
+m_d^{<}(p) := \min\bigl\{ k \geq 2 : \exists\, q_1 < q_2 < \cdots < q_k,\; \text{all } q_i \in \mathbb{P},\; \text{all } q_i < p,\; \textstyle\sum q_i = p \bigr\}
+\]
+with $m_d^{<}(p) := \infty$ if no such decomposition exists.
+\end{definition}
+
+Three simultaneous constraints define this object:
+\begin{enumerate}[nosep]
+\item \textbf{Distinct} summands ($q_1 < q_2 < \cdots$).
+\item Each summand \textbf{strictly less than} the target.
+\item The \textbf{target is prime}.
+\end{enumerate}
+Drop any one and you get a classical object. All three together --- we have not found it named.
+
+\subsection{Computational observations (verified to $10^8$)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrl}
+\toprule
+$p$ & $m_d^{<}(p)$ & Witness \\
+\midrule
+5 & 2 & $2 + 3$ \\
+7 & 2 & $2 + 5$ \\
+\textbf{11} & $\boldsymbol{\infty}$ & \textbf{none} \\
+13 & 2 & $2 + 11$ \\
+\textbf{17} & \textbf{4} & $\mathbf{2 + 3 + 5 + 7}$ \\
+19 & 2 & $2 + 17$ \\
+23 & 3 & $3 + 7 + 13$ \\
+29 & 3 & $3 + 7 + 19$ \\
+\bottomrule
+\end{tabular}
+\caption{$m_d^{<}(p)$ for small primes.}
+\end{table}
+
+For every prime from 19 to $10^8$ (5,761,448 primes tested): $m_d^{<}(p) \in \{2, 3\}$ with no exceptions.
+
+\begin{itemize}[nosep]
+\item \textbf{7.64\%} have $m_d^{<} = 2$ (twin-upper primes: $p-2$ is also prime).
+\item \textbf{92.36\%} have $m_d^{<} = 3$.
+\end{itemize}
+
+\subsection{Why 11 is special}
+
+\begin{proposition}
+$m_d^{<}(11) = \infty$.
+\end{proposition}
+\begin{proof}
+The primes less than 11 are $\{2, 3, 5, 7\}$. The sums of all subsets of size $\geq 2$ are $\{5, 7, 8, 9, 10, 12, 14, 15, 17\}$. Since $11$ is not in this set, no distinct subset of smaller primes sums to 11.
+\end{proof}
+
+This is the only prime in $[5, 10^8]$ where this happens.
+
+\subsection{The coverage conjecture}
+
+\begin{definition}[Decomposition rules]
+\begin{itemize}[nosep]
+\item $R_A$ (twin-upper pair): $p = 2 + (p-2)$ when $p-2$ is prime.
+\item $R_B$ (3-anchored triple): $p = 3 + M + L$ for distinct primes $M, L \geq 5$.
+\item $R_0$ (finite exceptional): covers $\{17\}$ via $17 = 2+3+5+7$.
+\end{itemize}
+\end{definition}
+
+\begin{conjecture}[Coverage --- C1$'''$]
+For every prime $p \geq 5$ with $p \neq 11$, at least one of $R_0(p)$, $R_A(p)$, $R_B(p)$ is defined.
+\end{conjecture}
+
+\begin{observation}
+In the verified range $[19, 10^8]$, $R_B$ alone covers every prime except $\{17\}$. $R_A$ is strictly redundant.
+\end{observation}
+
+The smallest ``middle'' prime $M$ needed by $R_B$ has observed supremum 1039 at $N = 10^8$, growing slowly.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrr}
+\toprule
+$N$ & $M_{\sup}(N)$ & $\log^2 N$ \\
+\midrule
+$10^6$ & 397 & 191 \\
+$10^7$ & 571 & 259 \\
+$10^8$ & 1039 & 339 \\
+\bottomrule
+\end{tabular}
+\caption{Observed supremum of smallest valid middle in $R_B$. Empirical window only, not a proved bound.}
+\end{table}
+
+\subsection{Relation to classical conjectures}
+
+The coverage conjecture is a constrained Goldbach-type statement: for each prime $p \geq 19$, it asks whether the even number $p - 3$ has at least one representation as a sum of two distinct odd primes $\geq 5$. This is not proved, and the computation does not constitute a proof. The conjecture sits in the neighbourhood of the binary Goldbach conjecture and the twin prime conjecture, but it is not known to follow from either, nor does it imply either.
+
+\subsection{Where the small exceptions come from}
+
+The constraint $M, L \geq 5$ with $M \neq L$ forces a minimum sum of $5 + 7 = 12$. This explains every small-$p$ failure:
+\begin{itemize}[nosep]
+\item $p = 7$: $N = 4$, below minimum sum.
+\item $p = 11$: $N = 8$, below minimum sum. (And no subset of $\{2,3,5,7\}$ of size $\geq 2$ sums to 11.)
+\item $p = 13$: $N = 10$, only $5 + 5$, not distinct.
+\item $p = 17$: $N = 14$, only $7 + 7$, not distinct.
+\end{itemize}
+For $p \geq 19$ we have $p - 3 \geq 16$, so the $N < 12$ obstruction no longer applies. Above this threshold, no further obstructions are observed up to $10^8$. The conjecture is therefore a claim about the \emph{absence of large-scale structural obstructions}, not about small-number pathologies. The real question it raises is not whether the exceptions are finite --- they empirically appear to be --- but whether there exists some density-theoretic reason why $p - 3$ should always admit a distinct-pair Goldbach representation for large $p$.
+
+Heuristically, the number of Goldbach representations of an even $N$ grows like $N / \log^2 N$ (Hardy--Littlewood). Excluding $2$, $3$, and equal-prime pairs is a small perturbation of this count. If the heuristic holds, the conjecture is plausible; proving it is a different matter entirely.
+
+\subsection{Generating function view}
+
+The distinct-subset generating function
+\[
+F_B(x, y) := \prod_{b \in B} (1 + y \cdot x^b)
+\]
+gives $m_d^{<}(p) = \min\{k \geq 2 : [x^p\, y^k]\, F_{\mathbb{P} \cap [2,\, p-1]}(x, y) > 0\}$, placing $m_d^{<}$ in the family of prime-weighted binomial coefficients.
+
+\section{Thread 2: Buildability landscape}
+
+\subsection{The function}
+
+Let $F(n)$ denote the number of ordered factorisations of $n$ into factors $\geq 2$.
+
+\subsection{Signature dependence (verified to $N = 200{,}000$)}
+
+\textbf{$F(n)$ depends only on the sorted exponent vector of $n$'s prime factorisation.}
+
+$F(12) = F(18) = F(50) = 8$, because all have exponent signature $(2,1)$. Which primes fill the shape is irrelevant.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrl}
+\toprule
+Signature & $F$ & Example \\
+\midrule
+$(1)$ & 1 & any prime \\
+$(2)$ & 2 & $p^2$ \\
+$(1,1)$ & 3 & $pq$ \\
+$(3)$ & 4 & $p^3$ \\
+$(2,1)$ & 8 & $p^2 q$ \\
+$(4)$ & 8 & $p^4$ \\
+$(1,1,1)$ & 13 & $pqr$ \\
+$(3,1)$ & 20 & $p^3 q$ \\
+$(2,2)$ & 26 & $p^2 q^2$ \\
+\bottomrule
+\end{tabular}
+\caption{$F$ by exponent signature.}
+\end{table}
+
+\subsection{Prime powers}
+
+$F(p^k) = 2^{k-1}$ exactly, via bijection with ordered compositions of $k$.
+
+\subsection{Polynomial families}
+
+For $n = p^k \cdot q^j$ (two distinct primes):
+\[
+F(p^k \cdot q^j) = P_j(k) \cdot 2^{k-1}
+\]
+where $P_j$ is a polynomial of degree $j$ in $k$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rl}
+\toprule
+$j$ & $P_j(k)$ \\
+\midrule
+0 & $1$ \\
+1 & $k + 2$ \\
+2 & $(k^2 + 5k + 8)/2$ \\
+3 & $(k^3 + 9k^2 + 30k + 38)/6$ \\
+4 & $(k^4 + 14k^3 + 77k^2 + 202k + 216)/24$ \\
+\bottomrule
+\end{tabular}
+\caption{Polynomial family $P_j$. $P_0$--$P_2$ appear in Klazar--Luca; $P_3$+ appears novel.}
+\end{table}
+
+Sub-leading coefficients follow the pattern $j(3j+1)/2$ --- \textbf{generalised pentagonal numbers}.
+
+A second family $Q_m$ handles signatures $(k, 1, 1, \ldots, 1)$ with $m$ ones, connecting to Fubini numbers at $Q_m(0)$.
+
+\subsection{Primes as valleys}
+
+Composites near primes are ${\sim}50\times$ less buildable than baseline even numbers. The buildability landscape has deep valleys at primes with steep slopes on either side.
+
+\subsection{Independence of additive and multiplicative residuals}
+
+Cross-correlation of $F(n)$ oscillation with Goldbach $r(n)$ oscillation: Pearson $= -0.012$, essentially zero. The multiplicative and additive structures are responding to different information.
+
+\section{Thread 3: GUE spacing test on Goldbach residuals}
+
+\subsection{The experiment}
+
+Take the Goldbach partition count $r(n)$, subtract the Hardy--Littlewood main term and per-residue-class means (the arithmetic comb), then run nearest-neighbour spacing statistics on local minima. Compare to Poisson and GUE/Wigner surmise distributions.
+
+\subsection{Result}
+
+After primorial cleaning with $P = 510510 = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17$: data is \textbf{indistinguishable from phase-randomised surrogates}. A ${\sim}17\sigma$ signal in intermediate analysis (Note~02) collapsed to $+0.43\sigma$ when prime 17's harmonics were included.
+
+\textbf{Conclusion:} Hardy--Littlewood + primorial comb = complete decomposition at $N = 10^7$. No evidence for GUE-like structure. Clean negative result.
+
+\section{Code and reproducibility}
+
+All code is Python~3 (numpy only). Key entry points:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llr}
+\toprule
+What & File & Runtime \\
+\midrule
+$m_d^{<}$ verification to $10^8$ & \texttt{counting\_game/verify\_coverage.py} & ${\sim}30$s \\
+$m_d^{<}$ sandbox & \texttt{counting\_game/game.py} & seconds \\
+Buildability sieve & \texttt{buildability.py} & ${\sim}10$s \\
+Signature formula & \texttt{signature\_formula.py} & instant \\
+GUE Note~01 & \texttt{gue\_note\_01.py} & ${\sim}30$min \\
+GUE Note~03 & \texttt{gue\_note\_03.py} & ${\sim}5$min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Repository: \url{https://github.com/keeltremor/goldeen}
+
+Verification prompts for independent checking by any LLM are included in \texttt{VERIFICATION\_PROMPTS.md}.
+
+\section{Open questions}
+
+\begin{enumerate}
+\item Is $m_d^{<}$ a named object under notation we have not found?
+\item Does the coverage conjecture follow from known sieve/circle-method results with a distinctness-aware twist?
+\item Does the bounded-middle observation admit a proof?
+\item Are the polynomial families $P_j$ ($j \geq 3$) and $Q_m$ in the literature beyond Klazar--Luca?
+\item Does the pentagonal sub-leading pattern $j(3j+1)/2$ have a known combinatorial explanation?
+\end{enumerate}
+
+\section*{References}
+
+\begin{enumerate}[label={[\arabic*]},nosep]
+\item H.~Gupta, \emph{Partitions into distinct primes}, Proc.\ Nat.\ Acad.\ Sci.\ India, 1955.
+\item W.~Craig, J.~van Ittersum, K.~Ono, \emph{Integer partitions detect the primes}, PNAS, 2024.
+\item K.~Murthy, M.~Brack, R.~Bhaduri, \emph{On the asymptotic distinct prime partitions of integers}, arXiv:1904.02776, 2019.
+\item M.~Klazar, F.~Luca, \emph{On the maximal order of numbers in the ``factorisatio numerorum'' problem}, J.~Number Theory, 2007.
+\item I.~M.~Vinogradov, \emph{Representation of an odd number as a sum of three primes}, 1937.
+\item H.~A.~Helfgott, \emph{Major arcs for Goldbach's theorem}, 2013.
+\item OEIS entries: A000586, A051034, A001055.
+\end{enumerate}
+
+\end{document}

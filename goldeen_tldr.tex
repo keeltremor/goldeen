@@ -1,0 +1,81 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\pagestyle{empty}
+
+\title{\textbf{Goldeen Research Notes --- TLDR}}
+\author{Keel Tremor\\
+\small \texttt{keeltremor@gmail.com}}
+\date{April 2026 \quad\textbar\quad DOI: \href{https://doi.org/10.5281/zenodo.19542143}{10.5281/zenodo.19542143}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\noindent\textit{I'm not a number theorist. I got nerd-sniped by primes and couldn't stop. This is what I found. I don't know if any of it is new.}
+
+\bigskip
+
+\section*{The main thing}
+
+Take a prime $p$. Can you write it as a sum of smaller primes, all distinct?
+
+\begin{itemize}[nosep]
+\item $13 = 2 + 11$ \quad (yes, 2 parts)
+\item $23 = 3 + 7 + 13$ \quad (yes, 3 parts)
+\item $11 = \text{???}$ \quad (no --- no subset of $\{2,3,5,7\}$ of size $\geq 2$ sums to 11)
+\item $17 = 2+3+5+7$ \quad (yes, but needs all 4)
+\end{itemize}
+
+Define $m_d^{<}(p)$ as the minimum number of distinct smaller primes needed. Computed this for every prime up to $10^8$ (5.76 million primes, takes 30 seconds).
+
+\bigskip
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ll}
+\toprule
+\textbf{Result} & \textbf{Range} \\
+\midrule
+$m_d^{<}(11) = \infty$ & unique --- proved by exhaustion \\
+$m_d^{<}(17) = 4$ & unique --- only $2+3+5+7$ works \\
+$m_d^{<}(p) \in \{2, 3\}$ & every other prime up to $10^8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bigskip
+
+\noindent That's it. Every prime either splits into 2 or 3 distinct smaller primes, except 11 (impossible) and 17 (needs 4). The 2-part cases are twin-upper primes ($p-2$ is prime). Everything else uses a 3-part decomposition $p = 3 + M + L$ with distinct $M, L \geq 5$.
+
+\medskip
+
+\noindent\textbf{Why 11 and 17 are the only exceptions.} The constraint $M, L \geq 5$ and distinct forces a minimum sum of $5 + 7 = 12$. So $p - 3 < 12$ is automatically impossible: that kills $p = 7, 11$. And $p = 13, 17$ only admit equal-prime pairs ($5+5$, $7+7$) which distinctness rules out. For $p \geq 19$ we have $p - 3 \geq 16$ and the obstruction lifts. The real question the conjecture raises isn't why the small exceptions exist --- that's explained --- it's whether the ``plenty of Goldbach representations'' heuristic keeps holding as $p$ grows.
+
+I don't know if this function has a name. I don't know if this is trivially known. I looked in OEIS, in Gupta (1955), in Craig--van Ittersum--Ono (PNAS 2024), and couldn't find it. That might just mean I don't know where to look.
+
+\section*{Two other things I noticed along the way}
+
+\textbf{Buildability.} The number of ordered factorisations $F(n)$ (ways to write $n$ as an ordered product of factors $\geq 2$) depends \emph{only} on the sorted exponent vector. $F(12) = F(18) = F(50) = 8$ because all have signature $(2,1)$. For $n = p^k q$, we get $F = (k+2) \cdot 2^{k-1}$. There are polynomial families $P_j$, $Q_m$ whose sub-leading coefficients are generalised pentagonal numbers. Some of this is in Klazar--Luca (2007); some of it I couldn't find.
+
+\textbf{Goldbach residual spacing.} After subtracting Hardy--Littlewood and a primorial arithmetic comb from the Goldbach partition count, I ran spacing statistics against Poisson and GUE distributions. Result: the residual is indistinguishable from noise. No hidden structure. Clean negative result.
+
+\section*{What I want}
+
+If any of this rings a bell --- a name, a citation, a ``that's just theorem X'' --- I'd love to hear it. If it's all well-known and I've been having fun in someone else's backyard, that's fine too. I enjoyed the visit.
+
+\bigskip
+
+\noindent\textbf{Full paper:} \texttt{goldeen\_research\_notes.pdf} (5 pages, same repo)\\
+\textbf{Code:} \url{https://github.com/keeltremor/goldeen}\\
+\textbf{Verification prompts:} \texttt{VERIFICATION\_PROMPTS.md} --- copy-paste into any LLM to check the claims.
+
+\end{document}

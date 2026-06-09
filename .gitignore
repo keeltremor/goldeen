@@ -1,0 +1,7 @@
+# LaTeX build artifacts — contain local machine paths; PDFs are committed deliberately, artifacts never
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+__pycache__/
