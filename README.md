@@ -64,7 +64,15 @@ The most recent paper on OEIS A000586 (number of distinct-prime partitions of $n
 python counting_game/verify_coverage.py --bound 100000000
 ```
 
-Runs in ~30 seconds. Outputs the full coverage verification and $M_{\min}$ histogram.
+Runs in about 10 seconds on a commodity machine. Outputs the full coverage verification and $M_{\min}$ histogram.
+
+Independent brute-force checks of the core counts:
+
+```bash
+python -m pytest tests/test_core.py -q
+```
+
+A short record of the review run is in `RESULTS.md`.
 
 ---
 

@@ -514,7 +514,7 @@ def main(
     try:
         git_sha = subprocess.check_output(
             ["git", "rev-parse", "--short", "HEAD"],
-            cwd=str(SCRIPT_DIR.parent),
+            cwd=str(SCRIPT_DIR),
         ).decode().strip()
     except Exception:
         git_sha = "unknown"

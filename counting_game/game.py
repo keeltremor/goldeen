@@ -70,9 +70,9 @@ def first_decomposition(n: int, active: set[int], arity: int) -> tuple[int, ...]
 
     Fast path: uses set membership for the last element. Complexity:
       arity=2 : O(B)
-      arity=3 : O(B)  (iterate b1, look up n-b1-b2 via hash)
-      arity=4 : O(B^2)
-      arity=k : O(B^(k-2))
+      arity=3 : O(B^2)
+      arity=4 : O(B^3)
+      arity=k : O(B^(k-1))
     """
     sorted_b = sorted(b for b in active if 2 <= b <= n)
     B = len(sorted_b)

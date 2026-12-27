@@ -31,7 +31,7 @@ import numpy as np
 SCRIPT_DIR = Path(__file__).parent
 sys.path.insert(0, str(SCRIPT_DIR))
 from buildability import ordered_factorisations, smallest_prime_factor  # noqa: E402
-from comet import goldbach_r_fft, hardy_littlewood, sieve, sieve_mask  # noqa: E402
+from comet import goldbach_r_fft, hardy_littlewood_upto, sieve_mask  # noqa: E402
 
 
 def exponent_signature(n: int, spf: np.ndarray) -> tuple[int, ...]:
@@ -122,8 +122,7 @@ def main(N: int, save_plots: bool = False):
     print(f"\n[3] Computing Goldbach r(n) ...")
     t2 = time.time()
     r_full = goldbach_r_fft(N)
-    primes_small = sieve(1000)
-    hl_full = np.array([hardy_littlewood(n, primes_small) for n in range(N + 1)])
+    hl_full = hardy_littlewood_upto(N)
     print(f"    done in {time.time() - t2:.1f}s")
 
     # Goldbach residual: (r - HL) / HL for even n >= 4

@@ -7,17 +7,17 @@ Questions:
 """
 from __future__ import annotations
 from pathlib import Path
-from comet import goldbach_r, hardy_littlewood, sieve
+from comet import goldbach_r, hardy_littlewood_upto, sieve
 
 
 def analyze(N: int = 500_000) -> None:
     print(f"computing r(n) up to N={N}...")
     r = goldbach_r(N)
-    primes_small = sieve(int(N**0.5) + 1)
+    hl = hardy_littlewood_upto(N)
 
     evens = list(range(4, N + 1, 2))
     r_vals = [int(r[n]) for n in evens]
-    hl_vals = [hardy_littlewood(n, primes_small) for n in evens]
+    hl_vals = [float(hl[n]) for n in evens]
     ratios = [rv / hv if hv > 0 else 0.0 for rv, hv in zip(r_vals, hl_vals)]
 
     try:

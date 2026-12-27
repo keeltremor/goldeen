@@ -1,4 +1,4 @@
-"""Derive and verify the closed-form formula for F(n) by exponent signature.
+r"""Derive and verify the closed-form formula for F(n) by exponent signature.
 
 F(n) = number of ordered factorisations of n into parts >= 2.
 Since F depends only on the exponent signature (sorted exponent vector),

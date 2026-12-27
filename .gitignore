@@ -5,3 +5,8 @@
 *.toc
 *.synctex.gz
 __pycache__/
+.pytest_cache/
+comet_*.png
+residuals_*.png
+gue_*.png
+out/

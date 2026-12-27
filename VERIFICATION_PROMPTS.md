@@ -135,7 +135,7 @@ where P_j is a polynomial in k of degree j.
 Specifically:
 - P_0(k) = 1 (just p^k, no second prime)
 - P_1(k) = k + 2
-- P_2(k) = (k^2 + 5k + 8) / 2
+- P_2(k) = (k^2 + 7k + 8) / 2
 
 Please verify by computing F(p^k * q) for k = 1,2,3,4 (i.e., F(pq), F(p^2*q), F(p^3*q), F(p^4*q)) using small primes (e.g., p=2, q=3), and check that F = (k+2) * 2^(k-1).
 

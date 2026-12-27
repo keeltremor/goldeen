@@ -29,7 +29,7 @@ try:
 except Exception:
     pass
 
-from comet import goldbach_r, hardy_littlewood, sieve
+from comet import goldbach_r, hardy_littlewood_upto
 
 
 PI = math.pi
@@ -61,10 +61,9 @@ def compute_dips(N: int, threshold_pct: float = 5.0):
     """
     import numpy as np
     r_arr = goldbach_r(N)
-    primes_small = sieve(int(N**0.5) + 1)
     evens = np.arange(4, N + 1, 2)
-    r_vals = np.array([int(r_arr[int(n)]) for n in evens], dtype=np.float64)
-    hl_vals = np.array([hardy_littlewood(int(n), primes_small) for n in evens], dtype=np.float64)
+    r_vals = np.asarray(r_arr, dtype=np.float64)[evens]
+    hl_vals = hardy_littlewood_upto(N)[evens]
     # Pearson-style residual, stabilizes variance
     residual = (r_vals - hl_vals) / np.sqrt(hl_vals + 1e-9)
     # threshold at lower percentile
@@ -84,10 +83,9 @@ def compute_dips_comb_detrended(N: int, threshold_pct: float = 5.0, mod: int = 3
     import numpy as np
 
     r_arr = goldbach_r(N)
-    primes_small = sieve(int(N**0.5) + 1)
     evens = np.arange(4, N + 1, 2)
-    r_vals = np.array([int(r_arr[int(n)]) for n in evens], dtype=np.float64)
-    hl_vals = np.array([hardy_littlewood(int(n), primes_small) for n in evens], dtype=np.float64)
+    r_vals = np.asarray(r_arr, dtype=np.float64)[evens]
+    hl_vals = hardy_littlewood_upto(N)[evens]
     residual = (r_vals - hl_vals) / np.sqrt(hl_vals + 1e-9)
     means = {}
     for n, rv in zip(evens, residual):
@@ -302,10 +300,9 @@ def main_comb_residual_minima(N: int, mod: int) -> None:
 
     print(f"=== GUE test on LOCAL MINIMA of comb-detrended residual (mod {mod}), N={N} ===\n")
     r_arr = goldbach_r(N)
-    primes_small = sieve(int(N**0.5) + 1)
     evens = np.arange(4, N + 1, 2)
-    r_vals = np.array([int(r_arr[int(n)]) for n in evens], dtype=np.float64)
-    hl_vals = np.array([hardy_littlewood(int(n), primes_small) for n in evens], dtype=np.float64)
+    r_vals = np.asarray(r_arr, dtype=np.float64)[evens]
+    hl_vals = hardy_littlewood_upto(N)[evens]
     residual_rel = (r_vals - hl_vals) / np.maximum(hl_vals, 1e-12)
     residual_rel = residual_rel[10:]
     ev_trim = evens[10:]

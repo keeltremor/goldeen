@@ -25,16 +25,18 @@ import time
 from pathlib import Path
 
 
-def sieve(n: int) -> list[bool]:
-    """Return a boolean array s of length n+1 where s[i] iff i is prime."""
-    s = [False] * (n + 1)
+def sieve(n: int) -> bytearray:
+    """Return a bytearray s of length n+1 where s[i] iff i is prime."""
+    s = bytearray(b"\x01") * (n + 1)
+    if n >= 0:
+        s[0] = 0
+    if n >= 1:
+        s[1] = 0
     if n < 2:
         return s
-    s[2:] = [True] * (n - 1)
     for i in range(2, int(n ** 0.5) + 1):
         if s[i]:
-            for j in range(i * i, n + 1, i):
-                s[j] = False
+            s[i * i :: i] = b"\x00" * len(s[i * i :: i])
     return s
 
 
