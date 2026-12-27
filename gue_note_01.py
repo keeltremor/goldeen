@@ -25,7 +25,7 @@ except Exception:
 
 import numpy as np
 
-from comet import goldbach_r, hardy_littlewood, sieve
+from comet import goldbach_r, hardy_littlewood_upto, sieve
 from gue import (
     fetch_zeta_zero_spacings,
     nearest_neighbor_spacings,
@@ -43,7 +43,7 @@ def _git_short() -> str:
         return (
             subprocess.check_output(
                 ["git", "rev-parse", "--short", "HEAD"],
-                cwd=Path(__file__).resolve().parents[1],
+                cwd=Path(__file__).resolve().parent,
                 stderr=subprocess.DEVNULL,
                 text=True,
             ).strip()
@@ -71,16 +71,17 @@ def _cdf_poisson():
     return cdf_poisson
 
 
-def compute_epsilon(N: int, primes_small: list[int]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def compute_epsilon(N: int, primes_small: list[int] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """evens, r_vals, epsilon Pearson residual."""
+    del primes_small  # kept for call-site compatibility; HL is now vectorized
     print(f"computing goldbach_r up to N={N:,} ...", flush=True)
     t0 = time.perf_counter()
     r_arr = goldbach_r(N)
     t1 = time.perf_counter()
     print(f"  goldbach_r done in {t1 - t0:.2f}s", flush=True)
     evens = np.arange(4, N + 1, 2, dtype=np.int64)
-    r_vals = np.array([int(r_arr[int(n)]) for n in evens], dtype=np.float64)
-    hl_vals = np.array([hardy_littlewood(int(n), primes_small) for n in evens], dtype=np.float64)
+    r_vals = np.asarray(r_arr, dtype=np.float64)[evens]
+    hl_vals = hardy_littlewood_upto(N)[evens]
     denom = np.sqrt(np.maximum(hl_vals, EPS0))
     eps = (r_vals - hl_vals) / denom
     return evens, r_vals, eps
@@ -336,10 +337,13 @@ def write_figures(
 
     # Fig 4: zeta zeros NN
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.hist(zeta_nn, bins=50, density=True, alpha=0.6, color="C3", label="ζ zero NN (norm.)")
-    ax.plot(s_grid, pdf_g, "r-", lw=1.2, label="GUE Wigner")
+    if len(zeta_nn):
+        ax.hist(zeta_nn, bins=50, density=True, alpha=0.6, color="C3", label="ζ zero NN (norm.)")
+        ax.plot(s_grid, pdf_g, "r-", lw=1.2, label="GUE Wigner")
+        ax.legend()
+    else:
+        ax.text(0.5, 0.5, "ζ zeros unavailable", ha="center", va="center", transform=ax.transAxes)
     ax.set_title("Riemann ζ zero spacings — RMT reference (not a Goldbach null)")
-    ax.legend()
     p4 = out_dir / f"fig4_zeta_anchor_{N}.png"
     fig.tight_layout()
     fig.savefig(p4, dpi=140)
@@ -350,7 +354,7 @@ def write_figures(
 
 
 def _rel_to_repo(p: Path) -> str:
-    repo = Path(__file__).resolve().parents[1]
+    repo = Path(__file__).resolve().parent
     try:
         return p.resolve().relative_to(repo).as_posix()
     except ValueError:

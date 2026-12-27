@@ -46,7 +46,7 @@ from scipy import stats as spstats
 
 SCRIPT_DIR = Path(__file__).parent
 sys.path.insert(0, str(SCRIPT_DIR))
-from comet import goldbach_r, hardy_littlewood, sieve  # noqa: E402
+from comet import goldbach_r, hardy_littlewood_upto  # noqa: E402
 
 
 # Locked defaults — matched to Note 01 for comparability where sensible,
@@ -72,15 +72,12 @@ def compute_pearson_residual(N: int):
     r_arr = goldbach_r(N)
     print(f"  goldbach_r: {time.time() - t0:.2f}s")
 
-    primes_small = sieve(int(N ** 0.5) + 1)
     evens = np.arange(4, N + 1, 2)
-    r_vals = np.array([int(r_arr[int(n)]) for n in evens], dtype=np.float64)
+    r_vals = np.asarray(r_arr, dtype=np.float64)[evens]
 
-    print("  computing HL(n) per even n (this is usually the slow step)...")
+    print("  computing HL(n) for even n...")
     t1 = time.time()
-    hl_vals = np.empty(len(evens), dtype=np.float64)
-    for i, n in enumerate(evens):
-        hl_vals[i] = hardy_littlewood(int(n), primes_small)
+    hl_vals = hardy_littlewood_upto(N)[evens]
     print(f"  HL: {time.time() - t1:.2f}s")
 
     eps0 = 1e-9
@@ -673,7 +670,7 @@ def main(
     # 12. Meta
     try:
         git_sha = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], cwd=str(SCRIPT_DIR.parent),
+            ["git", "rev-parse", "--short", "HEAD"], cwd=str(SCRIPT_DIR),
         ).decode().strip()
     except Exception:
         git_sha = "unknown"
